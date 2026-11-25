@@ -1,0 +1,22 @@
+{
+  "slug": "dynug-licensing",
+  "title": "We Bought Copilot. What Are We Paying For Now? - DynUG Norway 2026",
+  "description": "Jukka Niiranen’s leadership-track session at DynUG Norway on 25 November 2026. A practical overview of Microsoft AI licensing and cost management: seats, tokens, Copilot Credits, spending controls, business value, and the questions to ask before deploying an AI-enabled business solution.",
+  "tags": [
+    "copilot",
+    "licensing",
+    "copilot credits",
+    "AI",
+    "agents",
+    "leadership",
+    "DynUG"
+  ],
+  "language": "en",
+  "category": "Organic",
+  "assets": {
+    "pdf": "/decks/dynug-licensing/deck.pdf",
+    "cover": "/decks/dynug-licensing/cover.webp"
+  },
+  "uploadedAt": "2026-11-25T00:00:00Z",
+  "shortId": 41
+}
