@@ -12,7 +12,7 @@ if (!deck) {
   return Astro.redirect('/404');
 }
 
-const siteUrl = Astro.site?.toString() || 'https://slides.jukkan.com';
+const deckUrl = new URL(`/deck/${deck.slug}/`, Astro.site ?? 'https://slides.jukkan.com');
 ---
 
 <!DOCTYPE html>
@@ -55,69 +55,32 @@ const siteUrl = Astro.site?.toString() || 'https://slides.jukkan.com';
     .embed-footer {
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
-      padding: 0.75rem 1rem;
-      font-size: 0.875rem;
+      color: white;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.5rem;
+      padding: 0.25rem 0.625rem;
+      font-size: 0.8125rem;
       flex-shrink: 0;
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
     }
-    
-    .footer-content {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
+
+    .embed-footer[hidden] {
+      display: none;
     }
-    
+
     .deck-title {
+      min-width: 0;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 300px;
     }
-    
+
     .footer-link {
-      color: white;
-      text-decoration: none;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      padding: 0.375rem 0.75rem;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 0.375rem;
-      transition: background 0.15s;
+      color: inherit;
+      padding: 0.1875rem 0.25rem;
       white-space: nowrap;
-    }
-    
-    .footer-link:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-    
-    .footer-link svg {
-      width: 16px;
-      height: 16px;
-    }
-    
-    @media (max-width: 640px) {
-      .embed-footer {
-        padding: 0.625rem 0.875rem;
-        font-size: 0.8125rem;
-      }
-      
-      .deck-title {
-        max-width: 150px;
-        font-size: 0.8125rem;
-      }
-      
-      .footer-link {
-        padding: 0.3125rem 0.625rem;
-        font-size: 0.8125rem;
-      }
     }
   </style>
 </head>
@@ -132,17 +95,10 @@ const siteUrl = Astro.site?.toString() || 'https://slides.jukkan.com';
   </div>
   
   <div id="embed-footer" class="embed-footer">
-    <div class="footer-content">
-      <span class="deck-title">{deck.title}</span>
-      <a href={`${siteUrl}/deck/${deck.slug}`} target="_blank" rel="noopener noreferrer" class="footer-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-          <polyline points="15 3 21 3 21 9"/>
-          <line x1="10" y1="14" x2="21" y2="3"/>
-        </svg>
-        View on ShareSlides
-      </a>
-    </div>
+    <span class="deck-title">{deck.title}</span>
+    <a href={deckUrl.href} target="_blank" rel="noopener noreferrer" class="footer-link" aria-label="Open deck on ShareSlides">
+      Open deck
+    </a>
   </div>
 
   <script define:vars={{ pdfPath: deck.assets.pdf }}>
@@ -151,21 +107,18 @@ const siteUrl = Astro.site?.toString() || 'https://slides.jukkan.com';
     
     // Check URL parameters client-side (for static sites)
     const params = new URLSearchParams(window.location.search);
-    const initialPage = params.get('page');
-    const hideFooter = params.get('hideFooter') === 'true';
-    
-    if (hideFooter) {
-      footer.style.display = 'none';
+    const page = params.get('page') ?? '';
+    footer.hidden = params.get('hideFooter') === 'true';
+
+    const viewerUrl = new URL('/pdfjs/web/viewer.html', window.location.origin);
+    viewerUrl.searchParams.set('file', pdfPath);
+    // Explicit PDF.js view settings override saved zoom and sidebar state.
+    const view = new URLSearchParams({ zoom: 'page-fit', pagemode: 'none' });
+    if (/^[1-9]\d*$/.test(page)) {
+      view.set('page', page);
     }
-    
-    let viewerSrc = `/pdfjs/web/viewer.html?file=${encodeURIComponent(pdfPath)}`;
-    
-    // Add page parameter as hash fragment if provided
-    if (initialPage) {
-      viewerSrc += `#page=${initialPage}`;
-    }
-    
-    iframe.src = viewerSrc;
+    viewerUrl.hash = view.toString();
+    iframe.src = viewerUrl.href;
   </script>
 </body>
 </html>
